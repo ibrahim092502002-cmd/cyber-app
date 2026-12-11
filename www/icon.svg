@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#1f4e79"/>
+  <path d="M256 76 L404 136 V256 C404 352 338 420 256 446 C174 420 108 352 108 256 V136 Z" fill="#ffffff" opacity="0.15"/>
+  <path d="M256 104 L380 154 V254 C380 334 324 392 256 414 C188 392 132 334 132 254 V154 Z" fill="none" stroke="#e3b341" stroke-width="22" stroke-linejoin="round"/>
+  <text x="256" y="285" font-family="Arial, sans-serif" font-size="112" font-weight="bold" fill="#ffffff" text-anchor="middle">AI</text>
+</svg>

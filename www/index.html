@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>مصطلحات الأمن السيبراني والبرمجة</title>
+<style>
+:root{
+  --bg:#f4f6f9;--card:#ffffff;--ink:#1b2a3d;--mute:#5d6b7c;--line:#d8dee6;
+  --main:#1f4e79;--main2:#2b6cb0;--on:#ffffff;--acc:#c98a00;--ok:#1f7a4d;--bad:#b3261e;
+  --soft:#eef3f8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#101822;--card:#182230;--ink:#e8edf3;--mute:#9aa8b8;--line:#2a384a;
+    --main:#6fa8dc;--main2:#8ec0ee;--on:#0d1520;--acc:#e3b341;--ok:#5fd09a;--bad:#ff8a80;
+    --soft:#202d3e;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Noto Naskh Arabic","Segoe UI",sans-serif;line-height:1.6}
+body{padding:env(safe-area-inset-top,0) 0 calc(20px + env(safe-area-inset-bottom,0));min-height:100vh}
+
+header{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:740px;margin:auto}
+.brand h1{font-size:1.15rem;margin:0}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:.8rem}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.icon-btn .dot{width:8px;height:8px;border-radius:50%;background:var(--bad);display:inline-block}
+.icon-btn .dot.ok{background:var(--ok)}
+
+/* Progress strip */
+.prog-wrap{max-width:740px;margin:0 auto 6px;padding:0 12px}
+.prog-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.prog-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.82rem;margin-bottom:6px;flex-wrap:wrap}
+.lvl-badge{background:var(--main);color:var(--on);padding:2px 9px;border-radius:999px;font-weight:700;font-size:.78rem}
+.cefr-badge{background:var(--soft);color:var(--main);border:1px solid var(--line);padding:2px 9px;border-radius:999px;font-weight:700;font-size:.78rem}
+.xp-txt{color:var(--mute);font-size:.78rem;font-weight:700}
+.bar{height:8px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--main),var(--acc));border-radius:999px;transition:width .35s ease;width:0%}
+
+nav{display:flex;gap:5px;padding:8px 12px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--line);max-width:740px;margin:auto}
+nav button{flex:1;padding:9px 4px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+nav button.on{background:var(--main);color:var(--on);border-color:var(--main)}
+
+main{padding:12px;max-width:740px;margin:auto}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+.btn{padding:11px 14px;border:0;border-radius:10px;background:var(--main);color:var(--on);font:inherit;font-weight:700;cursor:pointer;text-align:center}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.alt{background:transparent;color:var(--main);border:1px solid var(--main)}
+.btn.acc{background:var(--acc);color:#111}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{padding:6px 10px;font-size:.78rem;border-radius:8px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px}
+.term{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px}
+.term.done{border-color:var(--ok)}
+.term-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.en{direction:ltr;text-align:left;font-weight:700;font-size:1.05rem}
+.ar{color:var(--main);font-weight:700;margin-top:2px}
+.def{direction:ltr;text-align:left;color:var(--mute);font-size:.88rem;margin-top:4px}
+.tag{display:inline-block;font-size:.73rem;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin-top:6px;background:var(--soft)}
+.term-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+
+.flash{min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:var(--card);border:2px solid var(--main);border-radius:14px;margin-bottom:12px;cursor:pointer;user-select:none}
+.flash .en{font-size:1.55rem;text-align:center}
+
+.opt{display:block;width:100%;text-align:right;margin-bottom:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+
+.ans{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;white-space:pre-wrap;line-height:1.75}
+.mode-tag{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--main);margin-bottom:8px}
+.note{font-size:.83rem;color:var(--mute);margin:4px 0 10px}
+.score{color:var(--acc);font-weight:700}
+.hide{display:none !important}
+.big{font-size:2.6rem;font-weight:700;color:var(--acc);text-align:center;line-height:1.2}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.stat-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat-val{font-size:1.35rem;font-weight:700;color:var(--main)}
+.stat-lbl{font-size:.78rem;color:var(--mute);margin-top:2px}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 8px;font-size:1.1rem}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.close-btn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.84rem;font-weight:700;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .25s}
+
+.key-banner{background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid var(--acc);border-radius:12px;padding:12px;margin-bottom:12px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>مصطلحات الأمن السيبراني والبرمجة</h1>
+    <p>تعلّم ذكي + نظام مستويات + اختبار إنجليزي بالذكاء الاصطناعي</p>
+  </div>
+  <button class="icon-btn" id="openSettings" aria-label="الإعدادات">
+    <span class="dot" id="keyDot"></span>
+    ⚙️ الإعدادات
+  </button>
+</header>
+
+<!-- Progress & Level Bar -->
+<div class="prog-wrap">
+  <div class="prog-card" id="openProgressTab" title="اضغط لعرض تفاصيل تقدمك">
+    <div class="prog-top">
+      <div>
+        <span class="lvl-badge" id="hdrLevel">المستوى 1 • مبتدئ</span>
+        <span class="cefr-badge" id="hdrCefr">الإنجليزي: غير محدد</span>
+      </div>
+      <span class="xp-txt" id="hdrXp">0 / 100 XP</span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="hdrBar"></div></div>
+  </div>
+</div>
+
+<nav id="nav">
+  <button data-t="dict" class="on">القاموس</button>
+  <button data-t="cards">بطاقات</button>
+  <button data-t="quiz">اختبار</button>
+  <button data-t="ai">اسأل AI</button>
+  <button data-t="level">مستواك</button>
+</nav>
+
+<main>
+  <!-- Dictionary -->
+  <section id="dict">
+    <div class="row"><input id="q" type="search" placeholder="ابحث بالإنجليزية أو العربية..." aria-label="بحث"></div>
+    <div class="row">
+      <select id="cat" aria-label="التصنيف">
+        <option value="">كل التصنيفات</option>
+        <option>أمن سيبراني</option>
+        <option>شبكات</option>
+        <option>تشفير</option>
+        <option>برمجة</option>
+      </select>
+      <select id="lv" aria-label="مستوى المصطلح">
+        <option value="">كل المستويات</option>
+        <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
+      </select>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- Flashcards -->
+  <section id="cards" class="hide">
+    <div class="row">
+      <select id="ccat" aria-label="تصنيف البطاقات">
+        <option value="">كل التصنيفات</option>
+        <option>أمن سيبراني</option><option>شبكات</option><option>تشفير</option><option>برمجة</option>
+      </select>
+      <select id="clv" aria-label="مستوى البطاقات">
+        <option value="">كل المستويات</option>
+        <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option>
+      </select>
+    </div>
+    <p class="note" id="cardCounter" style="text-align:center"></p>
+    <div class="flash" id="flash" tabindex="0" role="button" aria-label="اقلب البطاقة"></div>
+    <div class="row">
+      <button class="btn alt" id="prev">السابق</button>
+      <button class="btn ok" id="cardMasterBtn">✓ أتقنته</button>
+      <button class="btn" id="next">التالي</button>
+    </div>
+    <p class="note" style="text-align:center">اضغط على البطاقة لإظهار المعنى، واضغط «أتقنته» لكسب XP.</p>
+  </section>
+
+  <!-- Vocabulary Quiz -->
+  <section id="quiz" class="hide">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <span>نتيجة الجلسة: <span class="score" id="score">0 / 0</span></span>
+      <span class="note" style="margin:0">+15 XP لكل إجابة صحيحة</span>
+    </div>
+    <div class="ans" id="qq" style="margin-top:0"></div>
+    <div id="opts" style="margin-top:10px"></div>
+    <button class="btn" id="qnext" style="width:100%">سؤال جديد</button>
+  </section>
+
+  <!-- Ask AI -->
+  <section id="ai" class="hide">
+    <div id="aiKeyPrompt" class="key-banner hide">
+      <strong>مفتاح Gemini API غير محفوظ بعد</strong>
+      <p class="note" style="margin:4px 0 8px">أدخل المفتاح مرة واحدة فقط، وسيُحفظ في الإعدادات تلقائيًا ولن يُطلب منك مجددًا.</p>
+      <div class="row" style="margin-bottom:0">
+        <input id="quickKey" type="password" placeholder="الصق مفتاح Gemini API هنا" autocomplete="off">
+        <button class="btn" id="quickSaveKey" style="flex:0 0 auto">حفظ لمرة واحدة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="note" style="margin-top:0">اكتب أي مصطلح أو سؤال ثم اختر نوع الشرح المطلوب:</p>
+      <textarea id="aq" rows="3" placeholder="مثال: ما الفرق بين Hash و Encryption؟ أو Phishing"></textarea>
+      <div class="row" style="margin-top:10px;margin-bottom:0">
+        <button class="btn" id="askBrief">⚡ شرح مختصر (2–3 أسطر)</button>
+        <button class="btn alt" id="askDetailed">📖 شرح مفصل</button>
+      </div>
+    </div>
+
+    <div class="ans hide" id="aaBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <span class="mode-tag" id="aaModeTag">شرح مختصر</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn sm alt" id="switchBrief">⚡ مختصر</button>
+          <button class="btn sm alt" id="switchDetailed">📖 مفصل</button>
+        </div>
+      </div>
+      <div id="aa"></div>
+    </div>
+  </section>
+
+  <!-- Progress & English Placement Test -->
+  <section id="level" class="hide">
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:1.05rem">تقدّمك ومستواك في التعلّم</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.88rem">
+        <strong id="pLevelName">المستوى 1 • مبتدئ</strong>
+        <span class="xp-txt" id="pXpDetail">0 / 100 XP</span>
+      </div>
+      <div class="bar" style="height:10px;margin-bottom:10px"><div class="bar-fill" id="pBar"></div></div>
+      <div class="stats-grid" style="margin-bottom:0">
+        <div class="stat-box"><div class="stat-val" id="stMastered">0 / 76</div><div class="stat-lbl">مصطلحات مُتقنة</div></div>
+        <div class="stat-box"><div class="stat-val" id="stQuiz">0%</div><div class="stat-lbl">دقة الاختبارات</div></div>
+        <div class="stat-box"><div class="stat-val" id="stAi">0</div><div class="stat-lbl">شروحات AI</div></div>
+        <div class="stat-box"><div class="stat-val" id="stCefr">--</div><div class="stat-lbl">مستوى الإنجليزية (CEFR)</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:1.05rem">اختبار تحديد مستوى اللغة الإنجليزية (A1 – C2)</h2>
+      <p class="note">اختبار بسيط من 12 سؤالًا في اللغة الإنجليزية العامة (قواعد، مفردات، فهم قصير). يقوم الذكاء الاصطناعي بتوليد الأسئلة وتقييم إجاباتك لتحديد مستواك الدقيق من A1 إلى C2 مع خطة تطوير.</p>
+      <div id="cefrSavedNote" class="note hide"></div>
+      <button class="btn" id="exstart" style="width:100%">ابدأ اختبار تحديد المستوى</button>
+      <div id="exbox" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Settings Modal -->
+<div class="modal-bg hide" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="setTitle">⚙️ الإعدادات</h2>
+      <button class="close-btn" id="closeSettings">إغلاق ✕</button>
+    </div>
+
+    <div class="card" style="margin-bottom:10px">
+      <strong>مفتاح Gemini API</strong>
+      <p class="note">يُحفظ المفتاح محليًا على جهازك فقط لمرة واحدة ولا يُطلب مجددًا.</p>
+      <p id="keyStatusTxt" class="note" style="font-weight:700"></p>
+      <div class="row">
+        <input id="setKeyInput" type="password" placeholder="أدخل Gemini API Key" autocomplete="off">
+      </div>
+      <div class="row" style="margin-bottom:0">
+        <button class="btn sm alt" id="toggleKeyVis" style="flex:0 0 auto">إظهار</button>
+        <button class="btn sm" id="saveKeyBtn">حفظ المفتاح</button>
+        <button class="btn sm bad" id="delKeyBtn" style="flex:0 0 auto">حذف</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px">
+      <strong>نموذج الذكاء الاصطناعي</strong>
+      <p class="note">في حال انشغال نموذج، ينتقل التطبيق تلقائيًا لنموذج بديل.</p>
+      <select id="modelSelect">
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (سريع وموصى به)</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash (أكثر دقة)</option>
+        <option value="gemini-2.0-flash">gemini-2.0-flash (بديل مستقر)</option>
+      </select>
+    </div>
+
+    <div class="card" style="margin-bottom:0">
+      <strong>إدارة التقدّم</strong>
+      <p class="note">يمكنك إعادة ضبط نقاط XP والمصطلحات المُتقنة والبدء من جديد.</p>
+      <button class="btn sm alt" id="resetProgressBtn" style="width:100%;border-color:var(--bad);color:var(--bad)">إعادة ضبط التقدم</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hide" id="toast"></div>
+
+<script>
+// term | عربي | تصنيف | تعريف قصير
+var RAW=[
+"Phishing|التصيّد الاحتيالي|أمن سيبراني|Fake messages that trick people into giving passwords or data.",
+"Malware|البرمجيات الخبيثة|أمن سيبراني|Software designed to damage or gain unauthorized access to a system.",
+"Ransomware|برمجيات الفدية|أمن سيبراني|Malware that encrypts files and demands payment to unlock them.",
+"Trojan|حصان طروادة|أمن سيبراني|Malware disguised as a legitimate program.",
+"Spyware|برمجيات التجسس|أمن سيبراني|Software that secretly collects information about a user.",
+"Keylogger|مسجّل ضغطات المفاتيح|أمن سيبراني|A tool that records everything typed on a keyboard.",
+"Rootkit|روت كيت|أمن سيبراني|Malware that hides deep in the system and keeps privileged access.",
+"Backdoor|باب خلفي|أمن سيبراني|A hidden way to bypass normal authentication.",
+"Botnet|شبكة الروبوتات|أمن سيبراني|A group of infected devices controlled remotely by an attacker.",
+"Vulnerability|ثغرة أمنية|أمن سيبراني|A weakness that an attacker can use to harm a system.",
+"Exploit|استغلال الثغرة|أمن سيبراني|Code or technique that takes advantage of a vulnerability.",
+"Zero-Day|ثغرة اليوم الصفري|أمن سيبراني|A vulnerability unknown to the vendor, with no patch yet.",
+"Payload|الحمولة|أمن سيبراني|The part of an attack that performs the harmful action.",
+"Patch|تحديث ترقيعي|أمن سيبراني|An update that fixes a bug or security hole.",
+"Threat|تهديد|أمن سيبراني|Anything that can cause harm to assets or systems.",
+"Risk|مخاطرة|أمن سيبراني|The chance that a threat uses a vulnerability and causes loss.",
+"Social Engineering|الهندسة الاجتماعية|أمن سيبراني|Manipulating people instead of systems to get access.",
+"Penetration Testing|اختبار الاختراق|أمن سيبراني|An authorized simulated attack used to find weaknesses.",
+"Red Team|الفريق الأحمر|أمن سيبراني|The team that simulates attackers to test defenses.",
+"Blue Team|الفريق الأزرق|أمن سيبراني|The team that defends and responds to attacks.",
+"Reconnaissance|الاستطلاع|أمن سيبراني|Collecting information about a target before testing it.",
+"Privilege Escalation|رفع الصلاحيات|أمن سيبراني|Gaining higher access rights than originally granted.",
+"Sandbox|بيئة معزولة|أمن سيبراني|An isolated environment for running untrusted code safely.",
+"Honeypot|مصيدة العسل|أمن سيبراني|A decoy system built to attract and study attackers.",
+"Fuzzing|الاختبار العشوائي (Fuzzing)|أمن سيبراني|Sending random or malformed input to find crashes and bugs.",
+"Reverse Engineering|الهندسة العكسية|أمن سيبراني|Analyzing a program to understand how it works without source code.",
+"Buffer Overflow|فيض الذاكرة المؤقتة|أمن سيبراني|Writing more data than a buffer can hold, corrupting memory.",
+"SQL Injection|حقن SQL|أمن سيبراني|Inserting malicious SQL into an input to control the database.",
+"XSS|البرمجة النصية عبر المواقع|أمن سيبراني|Cross-Site Scripting: injecting scripts into pages other users view.",
+"CSRF|تزوير الطلب عبر المواقع|أمن سيبراني|Tricking a logged-in user's browser into sending unwanted requests.",
+"Authentication|التحقق من الهوية|أمن سيبراني|Proving who you are, such as with a password.",
+"Authorization|التفويض / الصلاحيات|أمن سيبراني|Deciding what an authenticated user is allowed to do.",
+"Two-Factor Authentication|المصادقة الثنائية|أمن سيبراني|Login that needs two different proofs, like password plus code.",
+"Brute Force|القوة الغاشمة|أمن سيبراني|Trying every possible combination until one works.",
+"Firewall|جدار الحماية|شبكات|A system that filters network traffic by security rules.",
+"VPN|الشبكة الخاصة الافتراضية|شبكات|An encrypted tunnel that protects traffic over a public network.",
+"DDoS|هجوم حجب الخدمة الموزع|شبكات|Flooding a service with traffic from many sources to take it down.",
+"Man-in-the-Middle|الرجل في المنتصف|شبكات|An attacker secretly intercepts communication between two parties.",
+"Port Scanning|فحص المنافذ|شبكات|Checking which ports on a host are open.",
+"Packet Sniffing|التقاط الحزم|شبكات|Capturing and inspecting network packets.",
+"Proxy|وسيط (بروكسي)|شبكات|A server that forwards requests on behalf of a client.",
+"IP Address|عنوان IP|شبكات|A numeric label that identifies a device on a network.",
+"Protocol|بروتوكول|شبكات|A set of rules for how devices communicate.",
+"Encryption|التشفير|تشفير|Converting data into unreadable form that needs a key to read.",
+"Decryption|فك التشفير|تشفير|Turning encrypted data back into readable form.",
+"Hash|دالة التجزئة (هاش)|تشفير|A one-way function that turns data into a fixed-size fingerprint.",
+"Salt|ملح (Salt)|تشفير|Random data added to a password before hashing.",
+"Cipher|خوارزمية التشفير|تشفير|An algorithm used to encrypt and decrypt data.",
+"Cryptography|علم التشفير|تشفير|The science of securing information with math.",
+"Digital Signature|التوقيع الرقمي|تشفير|Proof that a message came from a specific sender and was not changed.",
+"Certificate|شهادة رقمية|تشفير|A document that binds a public key to an identity.",
+"Steganography|إخفاء المعلومات|تشفير|Hiding data inside another file such as an image.",
+"Variable|متغيّر|برمجة|A named place in memory that stores a value.",
+"Function|دالة|برمجة|A reusable block of code that performs a task.",
+"Loop|حلقة تكرارية|برمجة|Code that repeats while a condition is true.",
+"Array|مصفوفة|برمجة|An ordered collection of items accessed by index.",
+"Boolean|قيمة منطقية|برمجة|A value that is either true or false.",
+"Compiler|مترجم (كومبايلر)|برمجة|A program that translates source code into machine code.",
+"Interpreter|مفسّر|برمجة|A program that runs source code line by line.",
+"Algorithm|خوارزمية|برمجة|A step-by-step procedure to solve a problem.",
+"API|واجهة برمجة التطبيقات|برمجة|A set of rules that lets programs talk to each other.",
+"Recursion|الاستدعاء الذاتي|برمجة|A function that calls itself to solve smaller parts of a problem.",
+"Pointer|مؤشّر|برمجة|A variable that stores a memory address.",
+"Class|صنف (كلاس)|برمجة|A blueprint for creating objects.",
+"Object|كائن|برمجة|An instance of a class with data and behavior.",
+"Debugging|تصحيح الأخطاء|برمجة|Finding and fixing bugs in code.",
+"Syntax|قواعد الصياغة|برمجة|The rules for writing valid code in a language.",
+"Exception|استثناء|برمجة|An error event that interrupts normal program flow.",
+"Framework|إطار عمل|برمجة|A ready structure of code to build applications faster.",
+"Library|مكتبة برمجية|برمجة|A collection of reusable code you import into your program.",
+"Database|قاعدة بيانات|برمجة|An organized collection of stored data.",
+"Query|استعلام|برمجة|A request for data from a database.",
+"Script|سكربت|برمجة|A short program, often used to automate tasks.",
+"Thread|خيط تنفيذ|برمجة|A unit of execution inside a process.",
+"Memory Leak|تسرّب الذاكرة|برمجة|Memory that is allocated but never released.",
+"Version Control|التحكم بالإصدارات|برمجة|A system that tracks changes to code, like Git."
+];
+
+var LVL={
+  A1:"Function,Loop,Array,Database,Query,Script,Object,Class,Proxy,Risk,Threat,Variable,Library",
+  A2:"Firewall,Malware,Patch,Protocol,Syntax,Boolean,Algorithm,Compiler,API,Encryption,Hash,VPN,Debugging,Framework,Exception,IP Address,Thread,Decryption,Certificate",
+  B1:"Phishing,Spyware,Trojan,Backdoor,Ransomware,Keylogger,Botnet,Vulnerability,Exploit,Payload,Cipher,Authentication,Authorization,Brute Force,Sandbox,Honeypot,Recursion,Pointer,Interpreter,Version Control,Port Scanning,Packet Sniffing,DDoS,Cryptography,Digital Signature,Reconnaissance,Red Team,Blue Team,Salt",
+  B2:"Social Engineering,Penetration Testing,Privilege Escalation,Two-Factor Authentication,Man-in-the-Middle,Memory Leak,SQL Injection,XSS,CSRF,Reverse Engineering",
+  C1:"Zero-Day,Rootkit,Buffer Overflow,Fuzzing",
+  C2:"Steganography"
+};
+function lvOf(n){for(var k in LVL){if(LVL[k].split(",").indexOf(n)>-1)return k}return"B1"}
+var T=RAW.map(function(s){var p=s.split("|");return{en:p[0],ar:p[1],cat:p[2],def:p[3],lvl:lvOf(p[0])}});
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+
+// Toast
+var toastTimer=null;
+function toast(msg){
+  var el=$("toast");
+  el.textContent=msg;
+  el.classList.remove("hide");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.classList.add("hide")},2200);
+}
+
+// Storage helpers
+function lsGet(k,def){try{var v=localStorage.getItem(k);return v===null?def:v}catch(e){return def}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+
+// Progress & Level System
+var RANKS=[
+  {lv:1,min:0,name:"مبتدئ"},
+  {lv:2,min:100,name:"متعلّم"},
+  {lv:3,min:250,name:"ممارس"},
+  {lv:4,min:450,name:"متقدّم"},
+  {lv:5,min:700,name:"محلّل أمني"},
+  {lv:6,min:1000,name:"خبير سيبراني"}
+];
+
+function defaultProg(){
+  return {xp:0,mastered:[],quizOk:0,quizTot:0,aiCount:0,cefr:"",cefrDate:"",cefrScore:""};
+}
+function loadProg(){
+  try{
+    var p=JSON.parse(lsGet("cyber_prog_v2","null"));
+    if(p&&typeof p.xp==="number")return Object.assign(defaultProg(),p);
+  }catch(e){}
+  return defaultProg();
+}
+var PROG=loadProg();
+function saveProg(){lsSet("cyber_prog_v2",JSON.stringify(PROG))}
+
+function calcLevel(xp){
+  var cur=RANKS[0],nextMin=100;
+  for(var i=0;i<RANKS.length;i++){
+    if(xp>=RANKS[i].min){
+      cur=RANKS[i];
+      nextMin=(i+1<RANKS.length)?RANKS[i+1].min:RANKS[i].min+400;
+    }
+  }
+  if(xp>=1400){
+    var extra=Math.floor((xp-1000)/400);
+    cur={lv:6+extra,min:1000+extra*400,name:"خبير سيبراني"};
+    nextMin=cur.min+400;
+  }
+  var pct=Math.min(100,Math.round(((xp-cur.min)/(nextMin-cur.min))*100));
+  return {lv:cur.lv,name:cur.name,min:cur.min,next:nextMin,pct:pct};
+}
+
+function addXp(amount,reason){
+  var oldLv=calcLevel(PROG.xp).lv;
+  PROG.xp+=amount;
+  saveProg();
+  var newInfo=calcLevel(PROG.xp);
+  renderProgress();
+  if(newInfo.lv>oldLv){
+    toast("🎉 ارتقيت إلى المستوى "+newInfo.lv+" ("+newInfo.name+")!");
+  }else if(reason){
+    toast("+"+amount+" XP • "+reason);
+  }
+}
+
+function toggleMaster(enName){
+  var idx=PROG.mastered.indexOf(enName);
+  if(idx>-1){
+    PROG.mastered.splice(idx,1);
+    saveProg();
+    renderProgress();
+    toast("تمت إزالة علامة الإتقان");
+  }else{
+    PROG.mastered.push(enName);
+    addXp(10,"إتقان مصطلح جديد");
+  }
+  renderList();
+  drawCard();
+}
+
+function renderProgress(){
+  var info=calcLevel(PROG.xp);
+  var lvlTxt="المستوى "+info.lv+" • "+info.name;
+  var xpTxt=PROG.xp+" / "+info.next+" XP";
+  $("hdrLevel").textContent=lvlTxt;
+  $("hdrXp").textContent=xpTxt;
+  $("hdrBar").style.width=info.pct+"%";
+  $("hdrCefr").textContent="الإنجليزي: "+(PROG.cefr||"غير محدد");
+
+  $("pLevelName").textContent=lvlTxt;
+  $("pXpDetail").textContent=xpTxt+" ("+info.pct+"%)";
+  $("pBar").style.width=info.pct+"%";
+  $("stMastered").textContent=PROG.mastered.length+" / "+T.length;
+  $("stQuiz").textContent=PROG.quizTot?Math.round((PROG.quizOk/PROG.quizTot)*100)+"%":"0%";
+  $("stAi").textContent=PROG.aiCount;
+  $("stCefr").textContent=PROG.cefr||"--";
+
+  if(PROG.cefr){
+    $("cefrSavedNote").classList.remove("hide");
+    $("cefrSavedNote").innerHTML="آخر تقييم محفوظ: <b>"+esc(PROG.cefr)+"</b> "+(PROG.cefrScore?"("+esc(PROG.cefrScore)+") ":"")+(PROG.cefrDate?"بتاريخ "+esc(PROG.cefrDate):"");
+  }else{
+    $("cefrSavedNote").classList.add("hide");
+  }
+}
+
+// Tabs
+var tabs=["dict","cards","quiz","ai","level"];
+function openTab(t){
+  tabs.forEach(function(x){$(x).classList.toggle("hide",x!==t)});
+  Array.prototype.forEach.call($("nav").children,function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});
+  updateKeyUI();
+}
+$("nav").addEventListener("click",function(e){
+  var t=e.target.getAttribute("data-t");
+  if(t)openTab(t);
+});
+$("openProgressTab").onclick=function(){openTab("level")};
+
+// Settings & One-time API Key
+function getKey(){return lsGet("gkey","").trim()}
+function setKey(v){v=v.trim();if(v)lsSet("gkey",v);else lsDel("gkey");updateKeyUI();}
+function getModel(){return lsGet("gmodel","gemini-2.5-flash-lite")}
+function setModel(m){lsSet("gmodel",m)}
+
+function updateKeyUI(){
+  var has=!!getKey();
+  $("keyDot").classList.toggle("ok",has);
+  $("aiKeyPrompt").classList.toggle("hide",has);
+  $("keyStatusTxt").textContent=has?"✅ المفتاح محفوظ وجاهز للاستخدام":"⚠️ لم يتم حفظ مفتاح API بعد";
+  $("keyStatusTxt").style.color=has?"var(--ok)":"var(--acc)";
+  $("setKeyInput").value=getKey();
+  $("modelSelect").value=getModel();
+}
+
+$("openSettings").onclick=function(){
+  updateKeyUI();
+  $("settingsModal").classList.remove("hide");
+};
+$("closeSettings").onclick=function(){$("settingsModal").classList.add("hide")};
+$("settingsModal").addEventListener("click",function(e){if(e.target===$("settingsModal"))$("settingsModal").classList.add("hide")});
+
+$("toggleKeyVis").onclick=function(){
+  var inp=$("setKeyInput");
+  var isPw=inp.type==="password";
+  inp.type=isPw?"text":"password";
+  $("toggleKeyVis").textContent=isPw?"إخفاء":"إظهار";
+};
+$("saveKeyBtn").onclick=function(){
+  var v=$("setKeyInput").value.trim();
+  if(!v){toast("أدخل مفتاح API أولًا");return}
+  setKey(v);
+  toast("✅ تم حفظ المفتاح بنجاح");
+  $("settingsModal").classList.add("hide");
+};
+$("delKeyBtn").onclick=function(){
+  setKey("");
+  $("setKeyInput").value="";
+  toast("تم حذف المفتاح");
+};
+$("quickSaveKey").onclick=function(){
+  var v=$("quickKey").value.trim();
+  if(!v){toast("أدخل مفتاح API أولًا");return}
+  setKey(v);
+  $("quickKey").value="";
+  toast("✅ تم حفظ المفتاح في الإعدادات لمرة واحدة");
+};
+$("modelSelect").onchange=function(){
+  setModel($("modelSelect").value);
+  toast("تم تحديث النموذج");
+};
+$("resetProgressBtn").onclick=function(){
+  if(!confirm("هل أنت متأكد من إعادة ضبط كل نقاط التقدّم والمستوى؟"))return;
+  PROG=defaultProg();
+  saveProg();
+  renderProgress();
+  renderList();
+  drawCard();
+  toast("تمت إعادة ضبط التقدّم");
+  $("settingsModal").classList.add("hide");
+};
+
+// Dictionary
+function renderList(){
+  var q=$("q").value.trim().toLowerCase(),c=$("cat").value,lv=$("lv").value;
+  var r=T.filter(function(t){
+    return(!c||t.cat===c)&&(!lv||t.lvl===lv)&&(!q||t.en.toLowerCase().indexOf(q)>-1||t.ar.indexOf(q)>-1||t.def.toLowerCase().indexOf(q)>-1);
+  });
+  $("list").innerHTML=r.length?r.map(function(t){
+    var i=T.indexOf(t);
+    var done=PROG.mastered.indexOf(t.en)>-1;
+    return '<div class="term'+(done?' done':'')+'">'
+      +'<div class="term-head"><div><div class="en">'+esc(t.en)+'</div><div class="ar">'+esc(t.ar)+'</div></div>'
+      +'<button class="btn sm '+(done?'ok':'alt')+'" data-master="'+esc(t.en)+'">'+(done?'✓ مُتقن':'أتقنته')+'</button></div>'
+      +'<div class="def">'+esc(t.def)+'</div>'
+      +'<span class="tag">'+esc(t.cat)+'</span> <span class="tag">'+t.lvl+'</span>'
+      +'<div class="term-actions">'
+      +'<button class="btn sm" data-ai="'+i+'" data-m="b">⚡ شرح مختصر</button>'
+      +'<button class="btn sm alt" data-ai="'+i+'" data-m="d">📖 شرح مفصل</button>'
+      +'</div></div>';
+  }).join(""):'<p class="note">لا توجد نتائج. جرّب كلمة أخرى أو غيّر التصنيف.</p>';
+}
+$("q").oninput=renderList;$("cat").onchange=renderList;$("lv").onchange=renderList;
+$("list").addEventListener("click",function(e){
+  var m=e.target.getAttribute("data-master");
+  if(m!==null){toggleMaster(m);return}
+  var i=e.target.getAttribute("data-ai");
+  if(i===null)return;
+  var mode=e.target.getAttribute("data-m");
+  $("aq").value="اشرح المصطلح: "+T[i].en;
+  openTab("ai");
+  ask(mode);
+});
+
+// Flashcards
+var deck=[],ci=0,shown=false;
+function buildDeck(){
+  var c=$("ccat").value,l=$("clv").value;
+  deck=T.filter(function(t){return(!c||t.cat===c)&&(!l||t.lvl===l)});
+  for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=deck[i];deck[i]=deck[j];deck[j]=x}
+  ci=0;shown=false;drawCard();
+}
+function drawCard(){
+  var t=deck[ci];
+  if(!t){$("flash").innerHTML='<p class="note">لا توجد بطاقات بهذا الفلتر</p>';$("cardCounter").textContent="";return}
+  $("cardCounter").textContent="بطاقة "+(ci+1)+" من "+deck.length+" • "+t.cat+" ("+t.lvl+")";
+  var done=PROG.mastered.indexOf(t.en)>-1;
+  $("cardMasterBtn").textContent=done?"✓ مُتقن (إلغاء)":"✓ أتقنته (+10 XP)";
+  $("cardMasterBtn").className="btn "+(done?"ok":"alt");
+  $("flash").innerHTML=shown
+    ?'<div class="ar" style="font-size:1.45rem">'+esc(t.ar)+'</div><div class="def" style="text-align:center;margin-top:8px">'+esc(t.def)+'</div>'
+    :'<div class="en">'+esc(t.en)+'</div><span class="tag" style="margin-top:12px">'+esc(t.lvl)+'</span>';
+}
+$("flash").onclick=function(){shown=!shown;drawCard()};
+$("flash").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("flash").click()}};
+$("next").onclick=function(){if(!deck.length)return;ci=(ci+1)%deck.length;shown=false;drawCard()};
+$("prev").onclick=function(){if(!deck.length)return;ci=(ci-1+deck.length)%deck.length;shown=false;drawCard()};
+$("cardMasterBtn").onclick=function(){if(deck[ci])toggleMaster(deck[ci].en)};
+$("ccat").onchange=buildDeck;$("clv").onchange=buildDeck;
+
+// Quiz
+var ok=0,tot=0,cur=null,locked=false;
+function newQ(){
+  locked=false;cur=T[Math.floor(Math.random()*T.length)];
+  var wrong=T.filter(function(t){return t.en!==cur.en}).sort(function(){return Math.random()-.5}).slice(0,3);
+  var o=wrong.concat([cur]).sort(function(){return Math.random()-.5});
+  $("qq").innerHTML='<div class="en">'+esc(cur.en)+'</div><div class="def">'+esc(cur.def)+'</div>';
+  $("opts").innerHTML=o.map(function(t){return'<button class="opt" data-a="'+esc(t.en)+'">'+esc(t.ar)+'</button>'}).join("");
+}
+$("opts").addEventListener("click",function(e){
+  var a=e.target.getAttribute("data-a");
+  if(a===null||locked)return;
+  locked=true;tot++;PROG.quizTot++;
+  if(a===cur.en){
+    ok++;PROG.quizOk++;
+    e.target.classList.add("ok");
+    addXp(15,"إجابة صحيحة");
+  }else{
+    e.target.classList.add("bad");
+    saveProg();renderProgress();
+    Array.prototype.forEach.call($("opts").children,function(b){if(b.getAttribute("data-a")===cur.en)b.classList.add("ok")});
+  }
+  $("score").textContent=ok+" / "+tot;
+});
+$("qnext").onclick=newQ;
+
+// Gemini API Client with automatic fallback
+function gem(prompt,json,cb,st){
+  var k=getKey();
+  if(!k){
+    updateKeyUI();
+    $("settingsModal").classList.remove("hide");
+    cb("أدخل مفتاح Gemini API في الإعدادات لمرة واحدة فقط ثم اضغط «حفظ المفتاح».");
+    return;
+  }
+  var pref=getModel();
+  var baseModels=[pref,"gemini-2.5-flash-lite","gemini-2.5-flash","gemini-2.0-flash"];
+  var models=[];
+  baseModels.forEach(function(m){if(models.indexOf(m)===-1)models.push(m)});
+  var tries=0;
+
+  function go(i){
+    var body={contents:[{parts:[{text:prompt}]}]};
+    if(json)body.generationConfig={responseMimeType:"application/json"};
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":k},
+      body:JSON.stringify(body)
+    })
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,st:r.status,d:d}})})
+    .then(function(x){
+      if(!x.ok){
+        var msg=(x.d.error&&x.d.error.message)||"";
+        if(x.st===401||x.st===403||/API key not valid/i.test(msg)){
+          cb("مفتاح API غير صالح أو منتهي. افتح «⚙️ الإعدادات» وتأكد من المفتاح.");
+          return;
+        }
+        var retryable=(x.st===429||x.st===500||x.st===503||x.st===404||x.st===400);
+        if(retryable&&tries<5){
+          tries++;
+          var n=(i+1)%models.length;
+          if(st)st("جارٍ المحاولة عبر نموذج بديل ("+tries+"/5)...");
+          setTimeout(function(){go(n)},x.st===404?300:1200*tries);
+          return;
+        }
+        cb(x.st===429?"الخادم مزدحم حاليًا. انتظر لحظة ثم حاول مجددًا.":"تعذّر الطلب: "+(msg||"خطأ غير معروف"));
+        return;
+      }
+      var p=x.d.candidates&&x.d.candidates[0]&&x.d.candidates[0].content&&x.d.candidates[0].content.parts;
+      if(!p){cb("لم يصل رد. جرّب مرة أخرى.");return}
+      cb(null,p.map(function(z){return z.text||""}).join(""));
+    })
+    .catch(function(e){
+      cb("تعذّر الاتصال بـ Gemini. تأكد من الاتصال بالإنترنت أو جرّب شبكة أخرى.\nالتفاصيل: "+(e&&e.message?e.message:e));
+    });
+  }
+  go(0);
+}
+
+// Ask AI with 2 explicit buttons: Brief (2-3 lines) & Detailed
+function ask(mode){
+  var q=$("aq").value.trim(),box=$("aaBox"),out=$("aa");
+  box.classList.remove("hide");
+  if(!q){out.textContent="اكتب سؤالك أو المصطلح أولًا.";return}
+  var isBrief=(mode==="b");
+  $("aaModeTag").textContent=isBrief?"⚡ شرح مختصر (2–3 أسطر)":"📖 شرح مفصل";
+  $("askBrief").disabled=true;$("askDetailed").disabled=true;
+  out.textContent=isBrief?"جارٍ إعداد الشرح المختصر...":"جارٍ إعداد الشرح المفصل...";
+
+  var base="أنت مدرّس يشرح مصطلحات الأمن السيبراني والبرمجة لطالب عربي. أجب بالعربية مع إبقاء المصطلحات الإنجليزية كما هي. ركّز على الجانب التعليمي والدفاعي. ";
+  var prompt=isBrief
+    ? base+"اشرح بإيجاز واضح في سطرين إلى ثلاثة أسطر فقط كحد أقصى، بدون مقدمات ولا نقاط ولا قوائم طويلة. السؤال: "+q
+    : base+"اشرح بشكل مفصل ومنظّم بعناوين عريضة: 1) التعريف، 2) كيف يعمل خطوة بخطوة، 3) مثال عملي واضح، 4) أين يُستخدم، 5) كيف نحمي أنفسنا أو أخطاء شائعة، 6) مصطلحات مرتبطة. السؤال: "+q;
+
+  gem(prompt,false,function(err,t){
+    $("askBrief").disabled=false;$("askDetailed").disabled=false;
+    if(err){out.textContent=err;return}
+    out.innerHTML=fmt(t);
+    PROG.aiCount++;
+    addXp(10,"استخدام الشرح بالذكاء الاصطناعي");
+  },function(m){out.textContent=m});
+}
+
+$("askBrief").onclick=function(){ask("b")};
+$("askDetailed").onclick=function(){ask("d")};
+$("switchBrief").onclick=function(){ask("b")};
+$("switchDetailed").onclick=function(){ask("d")};
+
+// AI General English Placement Test (A1 - C2)
+var EX=null,LEVELS=["A1","A2","B1","B2","C1","C2"];
+function exMsg(m){$("exbox").innerHTML='<div class="ans">'+esc(m)+'</div>'}
+
+$("exstart").onclick=function(){
+  if(!getKey()){
+    updateKeyUI();
+    $("settingsModal").classList.remove("hide");
+    exMsg("أدخل مفتاح Gemini API في الإعدادات أولًا (لمرة واحدة فقط).");
+    return;
+  }
+  exMsg("جارٍ توليد اختبار إنجليزي عام من A1 إلى C2 بواسطة الذكاء الاصطناعي...");
+  var p='Create a simple 12-question multiple-choice English placement test about GENERAL everyday English (grammar, vocabulary, short reading comprehension — NOT cybersecurity or computing). Include exactly 2 questions for each CEFR level: A1, A2, B1, B2, C1, C2, ordered from easiest (A1) to hardest (C2). Each question has 4 options and exactly 1 correct answer. Return ONLY a JSON array: [{"level":"A1","q":"...","o":["...","...","...","..."],"a":0}] where a is the 0-based index of the correct option. Seed: '+Math.random();
+  gem(p,true,function(err,t){
+    if(err){exMsg(err);return}
+    var arr=null;
+    try{arr=JSON.parse(t.replace(/```json|```/g,"").trim())}catch(e){}
+    if(Array.isArray(arr))arr=arr.filter(function(x){return x&&x.q&&Array.isArray(x.o)&&x.o.length>=2&&typeof x.a==="number"&&x.o[x.a]!==undefined});
+    if(!Array.isArray(arr)||arr.length<6){exMsg("تعذّر تجهيز الأسئلة. اضغط «ابدأ اختبار تحديد المستوى» مرة أخرى.");return}
+    EX={q:arr,i:0,ok:0,log:[]};
+    showQ();
+  },exMsg);
+};
+
+function showQ(){
+  var x=EX.q[EX.i];
+  var pct=Math.round((EX.i/EX.q.length)*100);
+  $("exbox").innerHTML=
+    '<div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute);margin-bottom:5px">'
+    +'<span>السؤال '+(EX.i+1)+' من '+EX.q.length+'</span><span>'+pct+'%</span></div>'
+    +'<div class="bar" style="margin-bottom:10px"><div class="bar-fill" style="width:'+pct+'%"></div></div>'
+    +'<div class="ans" style="margin-top:0;direction:ltr;text-align:left">'+esc(x.q)+'</div>'
+    +'<div style="margin-top:10px;direction:ltr">'+x.o.map(function(o,j){
+      return '<button class="opt" style="text-align:left" data-x="'+j+'">'+esc(o)+'</button>';
+    }).join("")+'</div>';
+}
+
+$("exbox").addEventListener("click",function(e){
+  var j=e.target.getAttribute("data-x");
+  if(j===null||!EX)return;
+  var x=EX.q[EX.i];
+  var right=(+j===x.a);
+  if(right)EX.ok++;
+  EX.log.push({level:x.level||"?",q:x.q,correct:right,userAns:x.o[+j],rightAns:x.o[x.a]});
+  EX.i++;
+  if(EX.i<EX.q.length)showQ();
+  else finishEx();
+});
+
+function fallbackCefr(okCount,total){
+  var r=okCount/total;
+  var idx=r<.22?0:r<.38?1:r<.56?2:r<.74?3:r<.90?4:5;
+  return LEVELS[idx];
+}
+
+function finishEx(){
+  var n=EX.q.length,okCount=EX.ok;
+  $("exbox").innerHTML='<div class="ans" style="margin-top:0;text-align:center">انتهى الاختبار ('+okCount+' / '+n+').<br>جارٍ تحليل إجاباتك بواسطة الذكاء الاصطناعي لتحديد مستواك الدقيق (A1–C2)...</div>';
+
+  var summaryLines=EX.log.map(function(it,idx){
+    return (idx+1)+". ["+it.level+"] "+(it.correct?"CORRECT":"WRONG")+" | Q: "+it.q+(it.correct?"":" | User: "+it.userAns+" | Correct: "+it.rightAns);
+  }).join("\n");
+
+  var evalPrompt='You are an expert CEFR English assessor. A learner completed a 12-question general English placement test (A1 to C2). Total correct: '+okCount+'/'+n+'. Detailed breakdown:\n'+summaryLines+'\n\nDetermine the learner\'s most accurate overall CEFR level (one of: "A1","A2","B1","B2","C1","C2") based on which difficulty tiers they mastered vs missed. Return ONLY valid JSON in this exact format: {"level":"B1","summary":"ملخص قصير بالعربية لمستوى الطالب في سطرين","weaknesses":"نقاط الضعف بالعربية في سطرين إلى ثلاثة أسطر","plan":["خطوة 1 بالعربية","خطوة 2 بالعربية","خطوة 3 بالعربية","خطوة 4 بالعربية"]}';
+
+  gem(evalPrompt,true,function(err,t){
+    var res=null;
+    if(!err&&t){
+      try{res=JSON.parse(t.replace(/```json|```/g,"").trim())}catch(e){}
+    }
+    var finalLevel=(res&&LEVELS.indexOf(res.level)>-1)?res.level:fallbackCefr(okCount,n);
+    var d=new Date();
+    var dateStr=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+
+    PROG.cefr=finalLevel;
+    PROG.cefrDate=dateStr;
+    PROG.cefrScore=okCount+"/"+n;
+    addXp(50,"إكمال اختبار مستوى الإنجليزية ("+finalLevel+")");
+
+    var html='<div class="ans" style="margin-top:0;text-align:center">'
+      +'<div class="note" style="margin:0">مستواك في اللغة الإنجليزية بتقييم الذكاء الاصطناعي</div>'
+      +'<div class="big">'+esc(finalLevel)+'</div>'
+      +'<div>الإجابات الصحيحة: <b>'+okCount+' من '+n+'</b></div>'
+      +'</div>';
+
+    if(res&&res.summary){
+      html+='<div class="ans">'
+        +'<b>التقييم العام:</b>\n'+esc(res.summary)+'\n\n'
+        +(res.weaknesses?'<b>نقاط تحتاج تحسين:</b>\n'+esc(res.weaknesses)+'\n\n':'')
+        +(Array.isArray(res.plan)&&res.plan.length?'<b>خطة تطوير مقترحة:</b>\n• '+res.plan.map(esc).join('\n• '):'')
+        +'</div>';
+    }else{
+      html+='<div class="ans">تم تحديد مستواك المبدئي ('+esc(finalLevel)+') وحفظه في ملفك. يمكنك إعادة الاختبار في أي وقت لمتابعة تطورك.</div>';
+    }
+    html+='<button class="btn" id="exagain" style="width:100%;margin-top:10px">اختبار جديد</button>';
+    $("exbox").innerHTML=html;
+    $("exagain").onclick=function(){$("exstart").click()};
+  },function(m){
+    $("exbox").innerHTML='<div class="ans" style="margin-top:0;text-align:center">'+esc(m)+'</div>';
+  });
+}
+
+// Init
+updateKeyUI();
+renderProgress();
+renderList();
+buildDeck();
+newQ();
+</script>
+</body>
+</html>

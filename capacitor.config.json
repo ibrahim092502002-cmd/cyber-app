@@ -1,0 +1,8 @@
+{
+  "appId": "com.cyberterms.ai",
+  "appName": "مصطلحات الأمن السيبراني",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
