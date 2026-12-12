@@ -78,11 +78,13 @@ input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);borde
 .opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
 
 .ans{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;white-space:pre-wrap;line-height:1.75}
+.ans-brief{line-height:1.65;font-size:.96rem}
 .mode-tag{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--main);margin-bottom:8px}
 .note{font-size:.83rem;color:var(--mute);margin:4px 0 10px}
 .score{color:var(--acc);font-weight:700}
 .hide{display:none !important}
 .big{font-size:2.6rem;font-weight:700;color:var(--acc);text-align:center;line-height:1.2}
+.tech-err{direction:ltr;text-align:left;font-family:monospace;font-size:.76rem;background:var(--soft);padding:8px;border-radius:8px;margin-top:8px;color:var(--mute);word-break:break-word}
 
 /* Stats grid */
 .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
@@ -207,16 +209,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <p class="note" style="margin-top:0">اكتب أي مصطلح أو سؤال ثم اختر نوع الشرح المطلوب:</p>
       <textarea id="aq" rows="3" placeholder="مثال: ما الفرق بين Hash و Encryption؟ أو Phishing"></textarea>
       <div class="row" style="margin-top:10px;margin-bottom:0">
-        <button class="btn" id="askBrief">⚡ شرح مختصر (2–3 أسطر)</button>
+        <button class="btn" id="askBrief">⚡ شرح مختصر جداً (سطران)</button>
         <button class="btn alt" id="askDetailed">📖 شرح مفصل</button>
       </div>
     </div>
 
     <div class="ans hide" id="aaBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-        <span class="mode-tag" id="aaModeTag">شرح مختصر</span>
+        <span class="mode-tag" id="aaModeTag">شرح مختصر جداً</span>
         <div style="display:flex;gap:6px">
-          <button class="btn sm alt" id="switchBrief">⚡ مختصر</button>
+          <button class="btn sm alt" id="switchBrief">⚡ سطران</button>
           <button class="btn sm alt" id="switchDetailed">📖 مفصل</button>
         </div>
       </div>
@@ -274,13 +276,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </div>
 
     <div class="card" style="margin-bottom:10px">
-      <strong>نموذج الذكاء الاصطناعي</strong>
-      <p class="note">في حال انشغال نموذج، ينتقل التطبيق تلقائيًا لنموذج بديل.</p>
-      <select id="modelSelect">
-        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (سريع وموصى به)</option>
-        <option value="gemini-2.5-flash">gemini-2.5-flash (أكثر دقة)</option>
-        <option value="gemini-2.0-flash">gemini-2.0-flash (بديل مستقر)</option>
+      <strong>نماذج Gemini (3 نماذج فقط)</strong>
+      <p class="note">اختر أحد النماذج الثلاثة التالية:</p>
+      <select id="modelSelect" dir="ltr" style="margin-bottom:8px">
+        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (هيدروجين)</option>
+        <option value="gemini-4-neon">Gemini 4 Neon (نيون)</option>
+        <option value="gemini-3.8-flash">Gemini 3.8 Flash (حديث)</option>
       </select>
+      <div class="row" style="margin-bottom:0">
+        <button class="btn sm" id="testConnBtn" style="width:100%">🔌 فحص الاتصال</button>
+      </div>
+      <div id="testConnStatus" class="note hide" style="margin-top:8px;margin-bottom:0;font-weight:700"></div>
     </div>
 
     <div class="card" style="margin-bottom:0">
@@ -387,6 +393,23 @@ var T=RAW.map(function(s){var p=s.split("|");return{en:p[0],ar:p[1],cat:p[2],def
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+
+// Strict 2-line formatter for ultra-brief mode
+function trimUltraBrief(txt){
+  var clean=String(txt||"")
+    .replace(/[*#_`>•\-]+/g," ")
+    .replace(/\r?\n+/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+  if(clean.length<=135)return clean;
+  var cut=clean.slice(0,135);
+  var lastDot=Math.max(cut.lastIndexOf("."),cut.lastIndexOf("؟"),cut.lastIndexOf("!"),cut.lastIndexOf("؛"));
+  if(lastDot>=55)return cut.slice(0,lastDot+1).trim();
+  var lastComma=cut.lastIndexOf("،");
+  if(lastComma>=70)return cut.slice(0,lastComma).trim()+".";
+  var lastSpace=cut.lastIndexOf(" ");
+  return (lastSpace>40?cut.slice(0,lastSpace):cut).trim()+"...";
+}
 
 // Toast
 var toastTimer=null;
@@ -509,11 +532,24 @@ $("nav").addEventListener("click",function(e){
 });
 $("openProgressTab").onclick=function(){openTab("level")};
 
-// Settings & One-time API Key
+// Settings, One-time API Key & Strictly 3 Gemini Models
+var ALLOWED_MODELS=["gemini-4-hydrogen","gemini-4-neon","gemini-3.8-flash"];
+var LIVE_MODELS_CACHE=null;
+
 function getKey(){return lsGet("gkey","").trim()}
-function setKey(v){v=v.trim();if(v)lsSet("gkey",v);else lsDel("gkey");updateKeyUI();}
-function getModel(){return lsGet("gmodel","gemini-2.5-flash-lite")}
-function setModel(m){lsSet("gmodel",m)}
+function setKey(v){
+  v=v.trim();
+  if(v)lsSet("gkey",v);else lsDel("gkey");
+  LIVE_MODELS_CACHE=null;
+  updateKeyUI();
+}
+function getModel(){
+  var m=lsGet("gmodel_v5","gemini-4-hydrogen").trim();
+  return ALLOWED_MODELS.indexOf(m)>-1?m:"gemini-4-hydrogen";
+}
+function setModel(m){
+  if(ALLOWED_MODELS.indexOf(m)>-1)lsSet("gmodel_v5",m);
+}
 
 function updateKeyUI(){
   var has=!!getKey();
@@ -525,8 +561,84 @@ function updateKeyUI(){
   $("modelSelect").value=getModel();
 }
 
+function classifyApiError(st,rawMsg){
+  var m=String(rawMsg||"");
+  if(st===401||st===403||/API key not valid|API_KEY_INVALID|permission/i.test(m)){
+    return {
+      fatal:true,
+      ar:"مفتاح API غير صالح أو مرفوض. تأكد من نسخه بالكامل من Google AI Studio دون مسافات.",
+      tech:"HTTP "+st+": "+m
+    };
+  }
+  if(/location is not supported|not available in your country|FAILED_PRECONDITION/i.test(m)){
+    return {
+      fatal:true,
+      ar:"خدمة Gemini API غير مدعومة في موقعك الجغرافي الحالي بدون VPN. شغّل تطبيق VPN على دولة مدعومة (مثل أمريكا أو ألمانيا) ثم أعد المحاولة.",
+      tech:"HTTP "+st+": "+m
+    };
+  }
+  if(st===429||/quota|rate limit|RESOURCE_EXHAUSTED/i.test(m)){
+    return {
+      fatal:true,
+      ar:"تم تجاوز حد الطلبات المجاني حاليًا. انتظر 30 ثانية ثم حاول مجددًا.",
+      tech:"HTTP "+st+": "+m
+    };
+  }
+  if(st===404||/no longer available|not found|not supported for generateContent/i.test(m)){
+    return {
+      fatal:false,
+      notFound:true,
+      ar:"هذا النموذج غير متاح عبر واجهة API على مفتاحك الحالي.",
+      tech:"HTTP "+st+": "+m
+    };
+  }
+  return {
+    fatal:true,
+    ar:"تعذّر إتمام الطلب من خادم Google.",
+    tech:"HTTP "+st+": "+(m||"Unknown error")
+  };
+}
+
+// Fetch live models silently only if a selected model returns 404
+function fetchLiveModelsOnce(k,cb){
+  if(LIVE_MODELS_CACHE!==null){cb(null,LIVE_MODELS_CACHE);return}
+  fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",{
+    method:"GET",
+    headers:{"x-goog-api-key":k}
+  })
+  .then(function(r){return r.json().then(function(d){return{ok:r.ok,st:r.status,d:d}})})
+  .then(function(x){
+    if(!x.ok){
+      LIVE_MODELS_CACHE=[];
+      cb((x.d.error&&x.d.error.message)||("HTTP "+x.st),[]);
+      return;
+    }
+    var raw=(x.d.models||[]).filter(function(m){
+      var methods=m.supportedGenerationMethods||[];
+      return methods.indexOf("generateContent")>-1;
+    }).map(function(m){
+      return String(m.name||"").replace(/^models\//,"");
+    }).filter(function(name){
+      return /^gemini-/i.test(name) && !/embedding|imagen|veo|aqa|robotics|computer-use|tts|audio/i.test(name);
+    });
+    raw.sort(function(a,b){
+      var af=/flash|hydrogen|neon/i.test(a)?0:1;
+      var bf=/flash|hydrogen|neon/i.test(b)?0:1;
+      if(af!==bf)return af-bf;
+      return b.localeCompare(a);
+    });
+    LIVE_MODELS_CACHE=raw;
+    cb(null,raw);
+  })
+  .catch(function(e){
+    LIVE_MODELS_CACHE=[];
+    cb(e&&e.message?e.message:String(e),[]);
+  });
+}
+
 $("openSettings").onclick=function(){
   updateKeyUI();
+  $("testConnStatus").classList.add("hide");
   $("settingsModal").classList.remove("hide");
 };
 $("closeSettings").onclick=function(){$("settingsModal").classList.add("hide")};
@@ -559,7 +671,27 @@ $("quickSaveKey").onclick=function(){
 };
 $("modelSelect").onchange=function(){
   setModel($("modelSelect").value);
-  toast("تم تحديث النموذج");
+  toast("تم اختيار: "+$("modelSelect").options[$("modelSelect").selectedIndex].text);
+};
+$("testConnBtn").onclick=function(){
+  var st=$("testConnStatus");
+  var chosen=getModel();
+  st.classList.remove("hide");
+  st.style.color="var(--mute)";
+  st.textContent="جارٍ فحص الاتصال بنموذج "+chosen+"...";
+  gem("Reply with only the word: OK",false,function(err,t,tech,usedModel){
+    if(err){
+      st.style.color="var(--bad)";
+      st.innerHTML="❌ "+esc(err)+(tech?'<div class="tech-err">'+esc(tech)+'</div>':'');
+    }else{
+      st.style.color="var(--ok)";
+      if(usedModel && usedModel!==chosen){
+        st.textContent="✅ الاتصال ناجح! (النموذج "+chosen+" غير مفعّل بنفس الاسم على API فتم استخدام "+usedModel+" تلقائيًا)";
+      }else{
+        st.textContent="✅ الاتصال ناجح ويعمل بنموذج: "+(usedModel||chosen);
+      }
+    }
+  },function(m){st.textContent=m});
 };
 $("resetProgressBtn").onclick=function(){
   if(!confirm("هل أنت متأكد من إعادة ضبط كل نقاط التقدّم والمستوى؟"))return;
@@ -587,7 +719,7 @@ function renderList(){
       +'<div class="def">'+esc(t.def)+'</div>'
       +'<span class="tag">'+esc(t.cat)+'</span> <span class="tag">'+t.lvl+'</span>'
       +'<div class="term-actions">'
-      +'<button class="btn sm" data-ai="'+i+'" data-m="b">⚡ شرح مختصر</button>'
+      +'<button class="btn sm" data-ai="'+i+'" data-m="b">⚡ شرح مختصر جداً</button>'
       +'<button class="btn sm alt" data-ai="'+i+'" data-m="d">📖 شرح مفصل</button>'
       +'</div></div>';
   }).join(""):'<p class="note">لا توجد نتائج. جرّب كلمة أخرى أو غيّر التصنيف.</p>';
@@ -656,7 +788,7 @@ $("opts").addEventListener("click",function(e){
 });
 $("qnext").onclick=newQ;
 
-// Gemini API Client with automatic fallback
+// Gemini API Client
 function gem(prompt,json,cb,st){
   var k=getKey();
   if(!k){
@@ -665,16 +797,28 @@ function gem(prompt,json,cb,st){
     cb("أدخل مفتاح Gemini API في الإعدادات لمرة واحدة فقط ثم اضغط «حفظ المفتاح».");
     return;
   }
-  var pref=getModel();
-  var baseModels=[pref,"gemini-2.5-flash-lite","gemini-2.5-flash","gemini-2.0-flash"];
-  var models=[];
-  baseModels.forEach(function(m){if(models.indexOf(m)===-1)models.push(m)});
-  var tries=0;
 
-  function go(i){
+  var chosen=getModel();
+  var queue=[chosen];
+  if(chosen!=="gemini-3.8-flash")queue.push("gemini-3.8-flash");
+  var tried={};
+  var discovered=false;
+  var attempts=0;
+
+  function nextAttempt(){
+    while(queue.length && tried[queue[0]])queue.shift();
+    if(!queue.length || attempts>=4){
+      cb("تعذّر تشغيل النموذج المختار على مفتاحك الحالي.",null,"Tried: "+Object.keys(tried).join(", "));
+      return;
+    }
+    var curModel=queue.shift();
+    tried[curModel]=true;
+    attempts++;
+
     var body={contents:[{parts:[{text:prompt}]}]};
     if(json)body.generationConfig={responseMimeType:"application/json"};
-    fetch("https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent",{
+
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(curModel)+":generateContent",{
       method:"POST",
       headers:{"Content-Type":"application/json","x-goog-api-key":k},
       body:JSON.stringify(body)
@@ -682,52 +826,95 @@ function gem(prompt,json,cb,st){
     .then(function(r){return r.json().then(function(d){return{ok:r.ok,st:r.status,d:d}})})
     .then(function(x){
       if(!x.ok){
-        var msg=(x.d.error&&x.d.error.message)||"";
-        if(x.st===401||x.st===403||/API key not valid/i.test(msg)){
-          cb("مفتاح API غير صالح أو منتهي. افتح «⚙️ الإعدادات» وتأكد من المفتاح.");
+        var rawMsg=(x.d.error&&x.d.error.message)||"";
+        var info=classifyApiError(x.st,rawMsg);
+
+        if(info.fatal){
+          cb(info.ar,null,info.tech);
           return;
         }
-        var retryable=(x.st===429||x.st===500||x.st===503||x.st===404||x.st===400);
-        if(retryable&&tries<5){
-          tries++;
-          var n=(i+1)%models.length;
-          if(st)st("جارٍ المحاولة عبر نموذج بديل ("+tries+"/5)...");
-          setTimeout(function(){go(n)},x.st===404?300:1200*tries);
+
+        var mSug=rawMsg.match(/use model\s+([a-zA-Z0-9._-]+)/i);
+        if(mSug&&mSug[1]&&!tried[mSug[1]]){
+          queue.unshift(mSug[1]);
+          if(st)st("التحويل إلى النموذج المقترح ("+mSug[1]+")...");
+          nextAttempt();
           return;
         }
-        cb(x.st===429?"الخادم مزدحم حاليًا. انتظر لحظة ثم حاول مجددًا.":"تعذّر الطلب: "+(msg||"خطأ غير معروف"));
+
+        if(!discovered){
+          discovered=true;
+          if(st)st("التحقق من النماذج المفعّلة على مفتاحك...");
+          fetchLiveModelsOnce(k,function(err,list){
+            if(list&&list.length){
+              var kw=/hydrogen/i.test(chosen)?"hydrogen":(/neon/i.test(chosen)?"neon":"flash");
+              var matched=list.filter(function(m){return m.toLowerCase().indexOf(kw)>-1});
+              var toAdd=matched.concat(list.slice(0,2));
+              toAdd.forEach(function(m){if(!tried[m]&&queue.indexOf(m)===-1)queue.push(m)});
+            }
+            if(queue.length){
+              nextAttempt();
+            }else{
+              cb(info.ar,null,info.tech);
+            }
+          });
+          return;
+        }
+
+        if(queue.length && attempts<4){
+          nextAttempt();
+        }else{
+          cb(info.ar,null,info.tech);
+        }
         return;
       }
+
       var p=x.d.candidates&&x.d.candidates[0]&&x.d.candidates[0].content&&x.d.candidates[0].content.parts;
-      if(!p){cb("لم يصل رد. جرّب مرة أخرى.");return}
-      cb(null,p.map(function(z){return z.text||""}).join(""));
+      if(!p){cb("لم يصل رد من النموذج. جرّب مرة أخرى.");return}
+      cb(null,p.map(function(z){return z.text||""}).join(""),null,curModel);
     })
     .catch(function(e){
-      cb("تعذّر الاتصال بـ Gemini. تأكد من الاتصال بالإنترنت أو جرّب شبكة أخرى.\nالتفاصيل: "+(e&&e.message?e.message:e));
+      cb("تعذّر الاتصال بخوادم Google. تأكد من اتصال الإنترنت أو فعّل VPN إذا كانت الخدمة محجوبة في منطقتك.",null,(e&&e.message?e.message:String(e)));
     });
   }
-  go(0);
+
+  nextAttempt();
 }
 
-// Ask AI with 2 explicit buttons: Brief (2-3 lines) & Detailed
+function showAiError(container,arMsg,techMsg){
+  container.innerHTML=esc(arMsg)+(techMsg?'<div class="tech-err">'+esc(techMsg)+'</div>':'');
+}
+
+// Ask AI: Ultra-Brief (2 lines max) & Focused Detailed (Brief summary + Places of use + Example with explanation ONLY)
 function ask(mode){
   var q=$("aq").value.trim(),box=$("aaBox"),out=$("aa");
   box.classList.remove("hide");
   if(!q){out.textContent="اكتب سؤالك أو المصطلح أولًا.";return}
   var isBrief=(mode==="b");
-  $("aaModeTag").textContent=isBrief?"⚡ شرح مختصر (2–3 أسطر)":"📖 شرح مفصل";
+  $("aaModeTag").textContent=isBrief?"⚡ شرح مختصر جداً (سطران)":"📖 شرح مفصل";
+  out.className=isBrief?"ans-brief":"";
   $("askBrief").disabled=true;$("askDetailed").disabled=true;
-  out.textContent=isBrief?"جارٍ إعداد الشرح المختصر...":"جارٍ إعداد الشرح المفصل...";
+  out.textContent=isBrief?"جارٍ إعداد شرح مختصر جدًا...":"جارٍ إعداد الشرح المفصل...";
 
   var base="أنت مدرّس يشرح مصطلحات الأمن السيبراني والبرمجة لطالب عربي. أجب بالعربية مع إبقاء المصطلحات الإنجليزية كما هي. ركّز على الجانب التعليمي والدفاعي. ";
   var prompt=isBrief
-    ? base+"اشرح بإيجاز واضح في سطرين إلى ثلاثة أسطر فقط كحد أقصى، بدون مقدمات ولا نقاط ولا قوائم طويلة. السؤال: "+q
-    : base+"اشرح بشكل مفصل ومنظّم بعناوين عريضة: 1) التعريف، 2) كيف يعمل خطوة بخطوة، 3) مثال عملي واضح، 4) أين يُستخدم، 5) كيف نحمي أنفسنا أو أخطاء شائعة، 6) مصطلحات مرتبطة. السؤال: "+q;
+    ? base+"مطلوب شرح مختصر جدًا جدًا: جملة واحدة مباشرة لا تتجاوز 14 إلى 18 كلمة فقط (بما لا يزيد عن سطرين قصيرين على الهاتف). ممنوع المقدمات، ممنوع العناوين، ممنوع النقاط أو التعداد، وممنوع الأمثلة. السؤال: "+q
+    : base+"اجعل الشرح المفصل يتكوّن من هذه الأجزاء الثلاثة فقط لا غير، وبدون أي مقدمات أو خاتمات أو أجزاء إضافية:\n\n"
+      +"**1) الشرح المختصر:**\nاكتب تعريفًا واضحًا ومباشرًا للمصطلح في سطر إلى سطرين.\n\n"
+      +"**2) أماكن الاستخدام:**\nاذكر في نقاط قصيرة الأماكن والمجالات التي تُستخدم فيها هذه الكلمة في الواقع العملي.\n\n"
+      +"**3) جملة مفيدة ومعناها:**\n"
+      +"**الجملة:** ضع المصطلح الإنجليزي نفسه في جملة إنجليزية مفيدة وواضحة.\n"
+      +"**المعنى:** اكتب ترجمة ومعنى هذه الجملة باللغة العربية.\n\n"
+      +"ممنوع إضافة أي فقرات أخرى خارج هذه الأجزاء الثلاثة. السؤال: "+q;
 
-  gem(prompt,false,function(err,t){
+  gem(prompt,false,function(err,t,tech){
     $("askBrief").disabled=false;$("askDetailed").disabled=false;
-    if(err){out.textContent=err;return}
-    out.innerHTML=fmt(t);
+    if(err){showAiError(out,err,tech);return}
+    if(isBrief){
+      out.textContent=trimUltraBrief(t);
+    }else{
+      out.innerHTML=fmt(t);
+    }
     PROG.aiCount++;
     addXp(10,"استخدام الشرح بالذكاء الاصطناعي");
   },function(m){out.textContent=m});
@@ -740,7 +927,9 @@ $("switchDetailed").onclick=function(){ask("d")};
 
 // AI General English Placement Test (A1 - C2)
 var EX=null,LEVELS=["A1","A2","B1","B2","C1","C2"];
-function exMsg(m){$("exbox").innerHTML='<div class="ans">'+esc(m)+'</div>'}
+function exMsg(m,tech){
+  $("exbox").innerHTML='<div class="ans">'+esc(m)+(tech?'<div class="tech-err">'+esc(tech)+'</div>':'')+'</div>';
+}
 
 $("exstart").onclick=function(){
   if(!getKey()){
@@ -751,15 +940,15 @@ $("exstart").onclick=function(){
   }
   exMsg("جارٍ توليد اختبار إنجليزي عام من A1 إلى C2 بواسطة الذكاء الاصطناعي...");
   var p='Create a simple 12-question multiple-choice English placement test about GENERAL everyday English (grammar, vocabulary, short reading comprehension — NOT cybersecurity or computing). Include exactly 2 questions for each CEFR level: A1, A2, B1, B2, C1, C2, ordered from easiest (A1) to hardest (C2). Each question has 4 options and exactly 1 correct answer. Return ONLY a JSON array: [{"level":"A1","q":"...","o":["...","...","...","..."],"a":0}] where a is the 0-based index of the correct option. Seed: '+Math.random();
-  gem(p,true,function(err,t){
-    if(err){exMsg(err);return}
+  gem(p,true,function(err,t,tech){
+    if(err){exMsg(err,tech);return}
     var arr=null;
     try{arr=JSON.parse(t.replace(/```json|```/g,"").trim())}catch(e){}
     if(Array.isArray(arr))arr=arr.filter(function(x){return x&&x.q&&Array.isArray(x.o)&&x.o.length>=2&&typeof x.a==="number"&&x.o[x.a]!==undefined});
     if(!Array.isArray(arr)||arr.length<6){exMsg("تعذّر تجهيز الأسئلة. اضغط «ابدأ اختبار تحديد المستوى» مرة أخرى.");return}
     EX={q:arr,i:0,ok:0,log:[]};
     showQ();
-  },exMsg);
+  },function(m){exMsg(m)});
 };
 
 function showQ(){
